@@ -1,0 +1,38 @@
+name: bda-ud2-nosql
+
+services:
+  mongodb:
+    image: mongodb/mongodb-community-server:9.0.4-ubi9-slim
+    container_name: mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017" # solo accesible desde el equipo local
+    volumes:
+      - mongodb_data:/data/db    # los documentos sobreviven al reinicio
+    networks:
+      - nosql-net
+
+  neo4j:
+    image: neo4j:2026.10.1
+    container_name: neo4j
+    restart: unless-stopped
+    environment:
+      NEO4J_AUTH: neo4j/Neo4j1234!  # contraseña inicial de laboratorio
+      NEO4J_PLUGINS: '["graph-data-science"]'
+    ports:
+      - "7474:7474" # interfaz web Neo4j Browser
+      - "7687:7687" # protocolo Bolt
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    networks:
+      - nosql-net
+
+networks:
+  nosql-net:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  neo4j_data:
+  neo4j_logs:
