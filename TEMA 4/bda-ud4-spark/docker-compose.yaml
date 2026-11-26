@@ -1,0 +1,17 @@
+name: bda-ud4-spark
+services:
+  spark-local:
+    image: spark:4.3.0-python3
+    container_name: bda-spark-local
+    # Mantener el contenedor vivo para ejecutar varios ejercicios.
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["sleep infinity"]
+    volumes:
+      # Los archivos de los ejercicios solo necesitan lectura.
+      - ./ejemplos:/opt/spark/work:ro
+    # Permite identificar de forma clara la ejecución local.
+    environment:
+      SPARK_LOCAL_HOSTNAME: localhost
+    # Solo será útil mientras una aplicación Spark siga activa.
+    ports:
+      - "127.0.0.1:4040:4040"
