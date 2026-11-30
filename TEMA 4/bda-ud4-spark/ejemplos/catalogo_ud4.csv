@@ -1,0 +1,8 @@
+producto,categoria_catalogo,proveedor,activo
+Portatil,Informatica,Tecnored,true
+Monitor,Informatica,PantallasSur,true
+Teclado,Accesorios,PerifericosAndalucia,true
+Raton,Accesorios,PerifericosAndalucia,true
+Silla,Oficina,OficinaSur,true
+Escritorio,Oficina,OficinaSur,true
+Webcam,Informatica,Tecnored,true
