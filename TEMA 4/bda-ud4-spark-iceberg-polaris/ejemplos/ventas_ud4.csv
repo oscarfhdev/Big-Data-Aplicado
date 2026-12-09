@@ -1,0 +1,11 @@
+id_venta,fecha,categoria,producto,unidades,precio_unitario,tienda
+V001,2026-10-01,Informatica,Portatil,2,850.00,Cordoba
+V002,2026-10-01,Informatica,Monitor,3,180.00,Sevilla
+V003,2026-10-02,Accesorios,Teclado,5,35.00,Cordoba
+V004,2026-10-02,Accesorios,Raton,4,22.50,Sevilla
+V005,2026-10-03,Informatica,Portatil,1,850.00,Granada
+V006,2026-10-03,Oficina,Silla,2,130.00,Cordoba
+V007,2026-10-04,Oficina,Escritorio,1,240.00,Sevilla
+V008,2026-10-04,Accesorios,Teclado,3,35.00,Granada
+V009,2026-10-05,Informatica,Monitor,2,180.00,Cordoba
+V010,2026-10-05,Oficina,Silla,1,130.00,Granada

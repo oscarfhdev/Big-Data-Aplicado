@@ -1,0 +1,32 @@
+name: bda-ud4-spark
+services:
+  spark-local:
+    image: spark:4.3.0-python3
+    container_name: bda-spark-local
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["sleep infinity"]
+    environment:
+      SPARK_LOCAL_HOSTNAME: localhost
+    ports:
+      - "127.0.0.1:4040:4040"
+    volumes:
+      - ./ejemplos:/opt/spark/work:ro
+      - spark_salidas:/opt/spark/output
+
+  spark-iceberg:
+    profiles: ["iceberg"]
+    image: spark:4.1.1-python3
+    container_name: bda-spark-iceberg
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["sleep infinity"]
+    environment:
+      SPARK_LOCAL_HOSTNAME: localhost
+    ports:
+      - "127.0.0.1:4041:4040"
+    volumes:
+      - ./ejemplos:/opt/spark/work:ro
+      - iceberg_warehouse:/opt/spark/iceberg-warehouse
+
+volumes:
+  spark_salidas:
+  iceberg_warehouse:
