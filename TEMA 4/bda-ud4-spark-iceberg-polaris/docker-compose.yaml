@@ -1,4 +1,5 @@
 name: bda-ud4-spark
+
 services:
   spark-local:
     image: spark:4.3.0-python3
@@ -25,8 +26,85 @@ services:
       - "127.0.0.1:4041:4040"
     volumes:
       - ./ejemplos:/opt/spark/work:ro
+      - ./scripts:/opt/spark/scripts:ro
       - iceberg_warehouse:/opt/spark/iceberg-warehouse
+      - polaris_credentials:/opt/spark/polaris-credentials:ro
+
+  rustfs:
+    profiles: ["polaris"]
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: polaris_root
+      RUSTFS_SECRET_KEY: polaris_pass
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+    volumes:
+      - rustfs_data:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://127.0.0.1:9000/health && curl --fail http://127.0.0.1:9001/rustfs/console/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  bucket-setup:
+    profiles: ["polaris"]
+    image: amazon/aws-cli:2.42.6
+    depends_on:
+      rustfs:
+        condition: service_healthy
+    environment:
+      AWS_ACCESS_KEY_ID: polaris_root
+      AWS_SECRET_ACCESS_KEY: polaris_pass
+      AWS_DEFAULT_REGION: us-west-2
+      AWS_ENDPOINT_URL: http://rustfs:9000
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["aws s3 ls s3://bucket123 >/dev/null 2>&1 || aws s3 mb s3://bucket123"]
+
+  polaris:
+    profiles: ["polaris"]
+    image: apache/polaris:1.9.1
+    depends_on:
+      rustfs:
+        condition: service_healthy
+      bucket-setup:
+        condition: service_completed_successfully
+    environment:
+      AWS_REGION: us-west-2
+      AWS_ACCESS_KEY_ID: polaris_root
+      AWS_SECRET_ACCESS_KEY: polaris_pass
+      POLARIS_BOOTSTRAP_CREDENTIALS: POLARIS,root,s3cr3t
+      polaris.realm-context.realms: POLARIS
+      quarkus.otel.sdk.disabled: "true"
+    ports:
+      - "127.0.0.1:8181:8181"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8182/q/health"]
+      interval: 5s
+      timeout: 10s
+      retries: 24
+      start_period: 15s
+
+  polaris-setup:
+    profiles: ["polaris"]
+    image: python:3.13-alpine
+    depends_on:
+      polaris:
+        condition: service_healthy
+    environment:
+      POLARIS_ROOT_ID: root
+      POLARIS_ROOT_SECRET: s3cr3t
+    volumes:
+      - ./scripts:/lab:ro
+      - polaris_credentials:/credentials
+    command: ["python3", "/lab/configurar_polaris.py"]
 
 volumes:
   spark_salidas:
   iceberg_warehouse:
+  rustfs_data:
+  polaris_credentials:
